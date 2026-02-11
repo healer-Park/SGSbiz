@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SGS 글로벌 비즈니스 매너 퀴즈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans KR', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .quiz-option { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+        .quiz-option:active { transform: scale(0.98); }
+        .progress-bar { transition: width 0.4s ease-out; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 p-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+            <div class="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center text-white">
+                <i class="fas fa-globe"></i>
+            </div>
+            <h1 class="font-bold text-lg text-slate-700 tracking-tight">SGS 글로벌 매너 퀴즈</h1>
+        </div>
+        <div id="quiz-progress-text" class="text-sm font-medium text-slate-500">1 / 5</div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-200">
+        <div id="progress-bar" class="progress-bar h-full bg-teal-500" style="width: 20%;"></div>
+    </div>
+
+    <main class="flex-grow p-5 max-w-md mx-auto w-full flex flex-col">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="flex-grow flex flex-col items-center justify-center text-center gap-6">
+            <div class="w-24 h-24 bg-teal-100 text-teal-600 rounded-full flex items-center justify-center text-4xl mb-2">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">글로벌 전문가의 첫걸음</h2>
+                <p class="text-slate-500">교육 내용을 복습하고 글로벌 비즈니스 매너의 달인이 되어보세요!</p>
+            </div>
+            <button onclick="startQuiz()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-teal-100 transition-all">
+                퀴즈 시작하기
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden flex-grow flex flex-col gap-6">
+            <div class="mt-4">
+                <h2 id="question-text" class="text-xl font-bold leading-snug text-slate-800">
+                    질문 내용이 여기에 들어갑니다.
+                </h2>
+            </div>
+
+            <div id="options-container" class="flex flex-col gap-3">
+                <!-- Options will be generated here -->
+            </div>
+
+            <!-- Rationale / Feedback -->
+            <div id="feedback-panel" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-300">
+                <div id="feedback-box" class="p-4 rounded-2xl mb-4 border">
+                    <div class="flex items-center gap-2 mb-2 font-bold" id="feedback-title">
+                        <i id="feedback-icon" class="fas"></i>
+                        <span id="feedback-status-text"></span>
+                    </div>
+                    <p id="rationale-text" class="text-sm leading-relaxed"></p>
+                </div>
+                <button onclick="nextQuestion()" id="next-btn" class="w-full bg-slate-800 text-white font-bold py-4 rounded-2xl">
+                    다음 문제
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden flex-grow flex flex-col items-center justify-center text-center gap-8">
+            <div id="result-visual" class="relative">
+                <svg class="w-40 h-40 transform -rotate-90">
+                    <circle cx="80" cy="80" r="70" stroke="currentColor" stroke-width="8" fill="transparent" class="text-slate-200"></circle>
+                    <circle id="score-circle" cx="80" cy="80" r="70" stroke="currentColor" stroke-width="8" fill="transparent" stroke-dasharray="440" stroke-dashoffset="440" class="text-teal-500 transition-all duration-1000 ease-out"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span id="final-score" class="text-4xl font-black text-slate-800">0</span>
+                    <span class="text-slate-400 font-medium">점</span>
+                </div>
+            </div>
+
+            <div>
+                <h2 id="result-message" class="text-2xl font-bold text-slate-800 mb-2">대단합니다!</h2>
+                <p id="result-desc" class="text-slate-500 px-4">글로벌 비즈니스 매너 교육을 훌륭하게 이수하셨습니다.</p>
+            </div>
+
+            <button onclick="location.reload()" class="w-full bg-teal-600 text-white font-bold py-4 rounded-2xl shadow-lg">
+                다시 풀기
+            </button>
+        </div>
+    </main>
+
+    <footer class="p-4 text-center text-xs text-slate-400">
+        &copy; 2025 SGS HR & Training Team
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                question: "다양한 문화적 맥락을 이해하고 자신의 행동을 유연하게 조정하여 협력을 이끌어내는 고도의 적응 지능을 일컫는 용어는 무엇인가요?",
+                options: ["CQ (문화 지능)", "AI (인공 지능)", "EQ (감성 지능)", "DQ (디지털 지능)"],
+                correct: 0,
+                rationale: "문화 지능(CQ)은 다양한 문화적 배경을 이해하고 그에 맞춰 행동을 조정하는 적응 지능을 의미합니다."
+            },
+            {
+                question: "2024-2025 글로벌 비즈니스 동향 분석에 따르면, ESG 경영 측면에서의 매너 변화로 옳은 것은 무엇인가요?",
+                options: [
+                    "자발적 보고 및 홍보 중심에서 실질적 탄소 감축 의무화로 변화",
+                    "규제 중심에서 기업의 자율적 홍보 중심으로 변화",
+                    "사무실 중심 근무에서 AI 단순 툴 활용으로 변화",
+                    "비동기 협업 매너에서 자발적 보고 방식으로 변화"
+                ],
+                correct: 0,
+                rationale: "최신 동향은 단순한 홍보를 넘어 규제 대응 및 실질적인 탄소 감축 의무 준수를 강조합니다."
+            },
+            {
+                question: "이케아(IKEA)가 인도 진출 시 '직접 조립(DIY)' 대신 저렴한 '조립 서비스'를 도입한 사례가 시사하는 글로벌 매너의 핵심은?",
+                options: [
+                    "글로벌 표준의 일방적인 강요",
+                    "문화적 현지화와 파트너의 편의 존중",
+                    "비용 절감을 위한 서비스 축소",
+                    "디지털 시민 의식의 강화"
+                ],
+                correct: 1,
+                rationale: "현지의 노동 구조와 문화를 반영하여 서비스를 도입한 것은 진정한 글로벌 매너의 모범 사례입니다."
+            },
+            {
+                question: "화상 회의나 이메일 소통과 관련된 '디지털 에티켓'으로 적절하지 않은 행동은 무엇인가요?",
+                options: [
+                    "화상 회의 시 비즈니스 캐주얼 복장을 준수한다.",
+                    "이메일 제목에 [Action Required]와 같이 목적을 명시한다.",
+                    "AI로 작성한 보고서는 검증 없이 즉시 제출한다.",
+                    "화상 회의 전 배경을 정리하여 전문적인 환경을 조성한다."
+                ],
+                correct: 2,
+                rationale: "AI 도구 활용은 좋으나 최종 검증은 반드시 전문가가 책임지고 수행해야 합니다."
+            },
+            {
+                question: "상대방의 입장에서 '왜' 그렇게 행동하는지 이해하려 노력하는 단계는 글로벌 엑스퍼트 성장 단계 중 어디에 해당하나요?",
+                options: ["Step 1. 관찰", "Step 2. 공감", "Step 3. 적용", "Step 4. 리딩"],
+                correct: 1,
+                rationale: "공감 단계는 상대방의 입장에서 그들의 행동 이유를 깊이 이해하는 과정입니다."
+            }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            isAnswered = false;
+            const q = quizData[currentIdx];
+            
+            // Update Progress
+            document.getElementById('quiz-progress-text').innerText = `${currentIdx + 1} / ${quizData.length}`;
+            document.getElementById('progress-bar').style.width = `${((currentIdx + 1) / quizData.length) * 100}%`;
+            
+            // Question text
+            document.getElementById('question-text').innerText = q.question;
+            
+            // Options
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            document.getElementById('feedback-panel').classList.add('hidden');
+
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-option w-full p-4 text-left border-2 border-slate-200 rounded-2xl font-medium bg-white hover:border-teal-400 transition-colors flex items-center gap-3";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 flex-shrink-0 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 text-sm font-bold">${i + 1}</span>
+                    <span class="flex-grow">${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(i, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const q = quizData[currentIdx];
+            const isCorrect = idx === q.correct;
+            
+            // Disable all buttons and show result colors
+            const allBtns = document.querySelectorAll('.quiz-option');
+            allBtns.forEach((b, i) => {
+                b.classList.remove('hover:border-teal-400');
+                if (i === q.correct) {
+                    b.classList.add('border-teal-500', 'bg-teal-50', 'text-teal-700');
+                    b.querySelector('span:first-child').classList.add('bg-teal-500', 'text-white');
+                } else if (i === idx && !isCorrect) {
+                    b.classList.add('border-red-500', 'bg-red-50', 'text-red-700');
+                    b.querySelector('span:first-child').classList.add('bg-red-500', 'text-white');
+                }
+            });
+
+            if (isCorrect) score += 20;
+
+            // Show Feedback Panel
+            const panel = document.getElementById('feedback-panel');
+            const box = document.getElementById('feedback-box');
+            const title = document.getElementById('feedback-title');
+            const icon = document.getElementById('feedback-icon');
+            const status = document.getElementById('feedback-status-text');
+            const rationale = document.getElementById('rationale-text');
+
+            panel.classList.remove('hidden');
+            rationale.innerText = q.rationale;
+            
+            if (isCorrect) {
+                box.className = "p-4 rounded-2xl mb-4 border border-teal-200 bg-teal-50 text-teal-800 shadow-sm shadow-teal-100";
+                icon.className = "fas fa-check-circle";
+                status.innerText = "정답입니다!";
+            } else {
+                box.className = "p-4 rounded-2xl mb-4 border border-red-200 bg-red-50 text-red-800 shadow-sm shadow-red-100";
+                icon.className = "fas fa-times-circle";
+                status.innerText = "아쉽네요, 다시 확인해볼까요?";
+            }
+            
+            // Scroll to bottom to ensure feedback is visible
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < quizData.length) {
+                showQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            // Final Progress
+            document.getElementById('progress-bar').style.width = "100%";
+            document.getElementById('quiz-progress-text').innerText = "학습 완료";
+
+            // Animating Score
+            const finalScoreElem = document.getElementById('final-score');
+            const circle = document.getElementById('score-circle');
+            const offset = 440 - (440 * score) / 100;
+            
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+                let count = 0;
+                const timer = setInterval(() => {
+                    if (count >= score) {
+                        clearInterval(timer);
+                    } else {
+                        count++;
+                        finalScoreElem.innerText = count;
+                    }
+                }, 20);
+            }, 300);
+
+            // Message adjustment
+            const msg = document.getElementById('result-message');
+            const desc = document.getElementById('result-desc');
+            if (score === 100) {
+                msg.innerText = "완벽합니다! (100점)";
+                desc.innerText = "당신은 이미 완벽한 글로벌 비즈니스 전문가입니다!";
+            } else if (score >= 60) {
+                msg.innerText = "훌륭한 점수네요!";
+                desc.innerText = "핵심 매너를 잘 이해하고 계시네요. 조금만 더 보완하면 완벽합니다.";
+            } else {
+                msg.innerText = "복습이 필요해요";
+                desc.innerText = "다시 한 번 풀어보며 글로벌 매너를 확실히 내 것으로 만들어 보세요.";
+            }
+        }
+    </script>
+</body>
+</html>
